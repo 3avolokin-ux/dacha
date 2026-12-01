@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>База знаний — Дача 6×6</title>
+<meta name="description" content="Защищённая база знаний по дому 6×6.">
+<style>
+:root{
+  --paper:#f3f0e7; --surface:#fbfaf5; --ink:#23241e; --muted:#6c6a5d;
+  --line:#ddd5c4; --accent:#2f6b50; --accent2:#8a5a2b;
+  --shadow:0 14px 40px rgba(43,38,26,.10);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);
+  font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+a{color:var(--accent2);text-decoration:none}
+img{max-width:100%}
+.wrap{max-width:1200px;margin:0 auto;padding:0 24px}
+
+.site-head{position:sticky;top:0;z-index:50;background:rgba(243,240,231,.94);
+  backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.head-in{max-width:1200px;margin:0 auto;padding:10px 24px;display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:11px;font-weight:750;font-size:15px;color:var(--ink);letter-spacing:-.01em}
+.brand:hover{color:var(--ink)}
+.mark{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;color:#fff;
+  background:linear-gradient(145deg,#9a6a3a,#74451e);font-size:11px;letter-spacing:.04em;flex:none}
+.brand small{display:block;font-size:11px;font-weight:500;color:var(--muted);letter-spacing:0}
+.nav{display:flex;gap:2px;margin-left:auto;flex-wrap:wrap}
+.nav a{font-size:13.5px;font-weight:600;color:var(--muted);padding:9px 12px;border-radius:9px;white-space:nowrap}
+.nav a:hover{background:#eae4d5;color:var(--ink)}
+.nav a.active{background:var(--ink);color:#fff}
+
+.hero{padding:42px 0 22px;max-width:880px}
+.kicker{display:inline-flex;align-items:center;gap:8px;font-size:11px;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--accent);font-weight:750;margin-bottom:13px}
+.kicker i{width:7px;height:7px;border-radius:50%;background:var(--accent);display:block}
+h1{font-size:clamp(30px,4.4vw,50px);line-height:1.05;letter-spacing:-.03em;margin:0 0 15px;font-weight:780;text-wrap:balance}
+.lead{font-size:17.5px;line-height:1.55;color:#4b4a3f;max-width:760px;margin:0 0 16px}
+.status{display:flex;flex-wrap:wrap;gap:7px;margin-top:2px}
+.pill{font-size:12px;font-weight:650;color:var(--muted);background:#ebe5d7;border:1px solid var(--line);
+  border-radius:99px;padding:5px 10px}
+.pill b{color:var(--accent)}
+
+.guide{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(330px,.6fr);gap:22px;padding:8px 0 38px;align-items:stretch}
+.viewer{position:relative;border:1px solid var(--line);border-radius:18px;overflow:hidden;
+  background:#e6ebe0;box-shadow:var(--shadow);height:100%;min-height:430px}
+.viewer iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
+.viewer .badge{position:absolute;top:12px;left:12px;z-index:2;background:rgba(255,255,255,.9);
+  border:1px solid rgba(0,0,0,.08);border-radius:8px;padding:5px 9px;font-size:11px;font-weight:750;letter-spacing:.06em}
+.viewer .cap{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:12px 14px;font-size:12px;color:#3e463c;
+  background:linear-gradient(transparent,rgba(240,243,236,.94) 55%);pointer-events:none}
+.sections h2{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:2px 0 10px}
+.slist{display:flex;flex-direction:column;gap:8px}
+.srow{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:11px;align-items:center;
+  background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:13px 14px;color:var(--ink);
+  transition:transform .16s ease, box-shadow .16s ease, border-color .16s ease;text-decoration:none}
+.srow:hover{transform:translateY(-1px);box-shadow:0 8px 22px rgba(43,38,26,.08);border-color:#cfc5b0;color:var(--ink)}
+.srow .num{font-size:11px;font-weight:750;color:var(--muted);letter-spacing:.06em}
+.srow h3{font-size:15.5px;margin:0 0 2px;letter-spacing:-.01em}
+.srow p{font-size:12.5px;line-height:1.4;color:var(--muted);margin:0}
+.srow .tag{font-size:10px;font-weight:750;letter-spacing:.07em;text-transform:uppercase;padding:4px 7px;border-radius:6px;white-space:nowrap}
+.tag.ready{background:#e2efe8;color:#20664d}
+.tag.past{background:#efe8da;color:#7a5a35}
+.tag.soon{background:#eee9dc;color:#77715f}
+.srow.disabled{opacity:.62;pointer-events:none}
+.srow.disabled:hover{transform:none;box-shadow:none}
+
+.foot-note{margin:0 0 14px;padding:14px 16px;border:1px solid #eadcbd;border-left:4px solid #b98a3c;
+  border-radius:4px 12px 12px 4px;background:#fbf7ec;color:#5d4a2b;font-size:13px}
+.foot-note b{color:#3f3017}
+footer{padding:18px 0 34px;border-top:1px solid var(--line);display:flex;justify-content:space-between;
+  align-items:center;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+footer a{color:var(--muted);border-bottom:1px solid var(--line);padding-bottom:1px}
+footer a:hover{color:var(--ink)}
+
+/* страница раздела: только шапка + iframe */
+body.section-page{height:100dvh;overflow:hidden;display:flex;flex-direction:column}
+.sbar{flex:none;height:58px;display:flex;align-items:center;gap:14px;padding:0 16px;
+  background:var(--surface);border-bottom:1px solid var(--line);position:relative;z-index:5}
+.sbar .back{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:650;color:var(--muted);white-space:nowrap}
+.sbar .back:hover{color:var(--ink)}
+.sbar .st{min-width:0;display:flex;flex-direction:column;line-height:1.15}
+.sbar .st b{font-size:15px;letter-spacing:-.01em}
+.sbar .st span{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sbar .mini{margin-left:auto;display:flex;gap:2px;flex-wrap:wrap}
+.sbar .mini a{font-size:12px;font-weight:600;color:var(--muted);padding:7px 9px;border-radius:7px;white-space:nowrap}
+.sbar .mini a:hover{background:#eae4d5;color:var(--ink)}
+.sbar .mini a.active{background:var(--ink);color:#fff}
+.frame{flex:1 1 auto;min-height:0;position:relative;background:#e7ece1}
+.frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
+@media(max-width:760px){
+  .sbar{height:50px;gap:9px;padding:0 10px}
+  .sbar .st span{display:none}
+  .sbar .mini{display:none}
+  .sbar .back span{display:none}
+}
+
+/* заглушки разделов */
+.ph{max-width:780px;padding:50px 0 60px}
+.ph h1{font-size:clamp(30px,4.2vw,46px);margin-bottom:12px}
+.ph .box{margin-top:22px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:var(--shadow)}
+.ph .box b{display:block;font-size:16px;margin-bottom:6px}
+.ph ul{margin:12px 0 0;padding-left:20px;color:var(--muted);font-size:14px}
+.ph li{margin:5px 0}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 18px;
+  border-radius:11px;font-weight:650;font-size:14.5px;background:var(--accent);color:#fff;border:1px solid var(--accent)}
+.btn:hover{background:#255842}
+.btn.ghost{background:transparent;color:var(--ink);border-color:#cfc7b2}
+.btn.ghost:hover{background:#efeadb}
+.ph .btn{margin-top:22px}
+
+@media(max-width:1000px){
+  .guide{grid-template-columns:1fr}
+  .viewer{order:1;height:auto;min-height:0;aspect-ratio:16/11}
+  .sections{order:2}
+  .hero{padding:30px 0 16px}
+}
+@media(max-width:640px){
+  .wrap{padding:0 14px}
+  .head-in{padding:9px 14px;gap:10px}
+  .brand{font-size:14px}
+  .brand small{display:none}
+  .nav{width:100%;justify-content:flex-start;overflow-x:auto;flex-wrap:nowrap;padding-bottom:2px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  .nav::-webkit-scrollbar{display:none}
+  .nav a{font-size:12.5px;padding:7px 9px}
+  .hero{padding-top:24px}
+  .lead{font-size:16px}
+  .viewer{border-radius:14px;aspect-ratio:4/3}
+  .viewer .cap{font-size:11px;padding:10px 11px}
+  .srow{padding:11px 12px;grid-template-columns:24px minmax(0,1fr) auto;gap:8px}
+  .srow h3{font-size:14.5px}
+  .srow p{font-size:12px}
+  .srow .tag{font-size:9px;padding:3px 6px}
+  footer{font-size:11.5px}
+  .ph{padding:30px 0 44px}
+}
+
+.kb-hero{padding:38px 0 16px;max-width:980px}
+.kb-hero h1{font-size:clamp(30px,4.2vw,48px);margin-bottom:10px}
+.kb-search{display:flex;gap:8px;margin:18px 0 8px;flex-wrap:wrap}
+.kb-search input{flex:1;min-width:240px;height:50px;border:1px solid var(--line);border-radius:11px;padding:0 14px;
+  font:16px/1.3 inherit;background:var(--surface);color:var(--ink);outline:none}
+.kb-search input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(47,107,80,.13)}
+.kb-search .btn{height:50px}
+.kb-status{font-size:12.5px;color:var(--muted);margin:2px 0 10px}
+.kb-api{margin:12px 0 6px;font-size:13px;color:var(--muted)}
+.kb-api summary{cursor:pointer;font-weight:650;color:var(--ink)}
+.kb-api-grid{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:end;margin:10px 0 6px}
+.kb-api-grid label{font-size:11.5px;color:var(--muted)}
+.kb-api-grid input{width:100%;height:38px;border:1px solid var(--line);border-radius:8px;padding:0 9px;font:13px inherit;background:var(--surface)}
+.kb-api .mini{font-size:12px;color:var(--muted);margin:6px 0 0}
+.kb-head{display:flex;align-items:baseline;gap:12px;justify-content:space-between;flex-wrap:wrap;margin:18px 0 10px}
+.kb-head h2{margin:0;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.kb-head span{font-size:12px;color:var(--muted)}
+.kb-table{width:100%;border-collapse:collapse;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:13.5px}
+.kb-table th,.kb-table td{padding:9px 11px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.kb-table th{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:#f0ebdf}
+.kb-table tr:last-child td{border-bottom:0}
+.kb-table td:first-child{font-weight:650;width:34%;color:#4a4638}
+.kb-table td:nth-child(2){font-weight:700;color:var(--accent2)}
+.kb-decisions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kb-dec{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:13px 14px}
+.kb-dec b{display:block;font-size:14px;margin-bottom:4px}
+.kb-dec p{margin:0;font-size:12.5px;line-height:1.45;color:var(--muted)}
+.kb-all{margin:18px 0 6px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.kb-all>summary{cursor:pointer;padding:13px 15px;font-weight:700;font-size:14px}
+.kb-all>#kbAll{padding:0 15px 14px}
+.kb-sec{border-top:1px solid var(--line);padding:10px 0}
+.kb-sec summary{cursor:pointer;font-weight:650;font-size:13.5px;color:var(--ink)}
+.kb-sec pre{white-space:pre-wrap;font:12.5px/1.55 inherit;color:#45443a;margin:8px 0 0;max-height:360px;overflow:auto}
+.kb-hit{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 0 9px}
+.kb-hit b{display:block;font-size:12.5px;color:var(--accent2);margin-bottom:3px}
+.kb-hit p{margin:0;font-size:13.5px;line-height:1.5;color:#3e3d33}
+.kb-hit mark{background:#f3dfb5;color:#3f3017;border-radius:3px;padding:0 2px}
+.kb-answer{background:#f2f7f1;border:1px solid #cddfd2;border-radius:14px;padding:16px 18px;margin:12px 0 6px;font-size:14.5px;line-height:1.55}
+.kb-answer h2{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:0 0 8px}
+.kb-answer .err{color:#8a2f2f}
+.kb-dl{font-size:12.5px;color:var(--muted);margin:16px 0 30px}
+.kb-dl a{color:var(--accent2);border-bottom:1px solid var(--line);padding-bottom:1px}
+@media(max-width:980px){.kb-api-grid{grid-template-columns:1fr 1fr}.kb-decisions{grid-template-columns:1fr}}
+@media(max-width:640px){.kb-search input{min-width:0}.kb-search .btn{flex:1}.kb-api-grid{grid-template-columns:1fr}.kb-table{font-size:12.5px}.kb-table th,.kb-table td{padding:7px 8px}}
+</style>
+</head>
+<body class="">
+<header class="site-head"><div class="head-in">
+  <a class="brand" href="../index.html"><span class="mark">6×6</span><span>Дача в Нягани<small>сруб 6 × 6 · Нягань · ХМАО-Югра</small></span></a>
+  <nav class="nav" aria-label="Разделы сайта"><a href="../index.html">Инструкция</a><a href="../baza-znanij/" class="active">База знаний</a><a href="../dokumentaciya/">Документация</a><a href="../materialy/">Материалы</a><a href="../instrumenty/">Инструменты</a></nav>
+</div></header>
+
+<style>
+.kb-auth{position:fixed;inset:0;z-index:10000;background:linear-gradient(145deg,#20231d,#3b3a30);display:flex;align-items:center;justify-content:center;padding:20px}
+.kb-auth[hidden]{display:none}
+.kb-auth-box{width:100%;max-width:380px;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:32px 28px;box-shadow:0 30px 80px rgba(0,0,0,.35)}
+.kb-auth-box h2{margin:0 0 4px;font-size:24px;letter-spacing:-.02em}
+.kb-auth-box p{margin:0 0 18px;color:var(--muted);font-size:13px}
+.kb-auth-box input{width:100%;height:46px;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);padding:0 12px;font:15px inherit;margin-bottom:10px;outline:none}
+.kb-auth-box input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(47,107,80,.13)}
+.kb-auth-box .btn{width:100%;margin-top:4px}
+.kb-auth-err{min-height:18px;color:#9a3434;font-size:12.5px;margin-top:8px}
+.kb-user{display:flex;justify-content:flex-end;align-items:center;gap:10px;font-size:12px;color:var(--muted);padding-top:8px}
+.kb-user button{font:inherit;font-size:12px;border:1px solid var(--line);background:var(--surface);border-radius:7px;padding:5px 9px;cursor:pointer;color:var(--ink)}
+</style>
+<div id="kbAuth" class="kb-auth">
+  <div class="kb-auth-box">
+    <h2>База знаний</h2>
+    <p>Вход по email и паролю. Данные хранятся в защищённой Firebase.</p>
+    <form id="kbLoginForm" autocomplete="on">
+      <input id="kbEmail" type="email" placeholder="Email" autocomplete="username" required>
+      <input id="kbPass" type="password" placeholder="Пароль" autocomplete="current-password" required>
+      <button class="btn" type="submit" id="kbLoginBtn">Войти</button>
+      <div class="kb-auth-err" id="kbLoginErr"></div>
+    </form>
+  </div>
+</div>
+
+<div id="kbApp" hidden>
+<main class="wrap">
+  <section class="kb-hero">
+    <div class="kicker"><i></i> База знаний · защищённый доступ</div>
+    <h1>Размеры и решения по проекту</h1>
+    <p class="lead">Технические разделы, ключевые размеры и принятые решения по дому 6 × 6.
+      Данные загружаются из Firebase только после входа; в публичном HTML их нет.</p>
+    <div class="kb-user">Вы вошли: <b id="kbUserEmail"></b> <button type="button" id="kbLogout">Выйти</button></div>
+    <form id="kbForm" class="kb-search" autocomplete="off">
+      <input id="kbQ" type="search" placeholder="Например: шаг лаг, уклон кровли, окна востока, крепление гофры" aria-label="Поиск по базе знаний">
+      <button class="btn" type="submit">Найти</button>
+      <button class="btn ghost" type="button" id="kbAsk">Спросить ИИ</button>
+    </form>
+    <div class="kb-status" id="kbStatus">Загрузка базы из Firebase…</div>
+    <p class="mini" style="font-size:12.5px;color:var(--muted);margin:0 0 4px">ИИ отвечает по этой базе через защищённый прокси; ключ ИИ в браузере не хранится.</p>
+  </section>
+
+  <section id="kbAnswer" class="kb-answer" hidden></section>
+
+  <section id="kbHome">
+    <div class="kb-head"><h2>Ключевые размеры</h2><span id="kbCount"></span></div>
+    <div id="kbDims"></div>
+    <div class="kb-head"><h2>Актуальные решения</h2><span>01.12.2026</span></div>
+    <div class="kb-decisions" id="kbDecisions"></div>
+    <details class="kb-all" id="kbAllDetails">
+      <summary>Технические выдержки — без цен и личных данных</summary>
+      <p class="mini" style="padding:0 15px">Цены, закупки, документы, паспортные данные и сведения об участке исключены. Актуальные изменения — в блоке «Актуальные решения» выше.</p>
+      <div id="kbAll"></div>
+    </details>
+    <p class="kb-dl">Данные хранятся в Firebase и доступны только после входа. · <a href="../instrukciya/index.html">Полная 3D-инструкция</a></p>
+  </section>
+
+  <section id="kbResults" hidden>
+    <div class="kb-head"><h2>Результаты поиска</h2><span id="kbResCount"></span></div>
+    <div id="kbHits"></div>
+  </section>
+</main>
+</div>
+<footer><div class="wrap" style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;width:100%">
+  <span>Схема по решениям 2026 · не проектная документация</span>
+  <span><a href="../instrukciya/index.html">Полная инструкция</a> · <a href="../album/pol-diy.pdf">PDF</a></span>
+</div></footer><script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script><script>
+(() => {
+  const $ = id => document.getElementById(id);
+  let KB = null;
+  const FIREBASE_CONFIG = {
+    apiKey: "AIzaSyBKP-nhF4DZoJ3MQ6iAFDibEwN-Bd_efkY",
+    authDomain: "dacha-43e83.firebaseapp.com",
+    databaseURL: "https://dacha-43e83-default-rtdb.europe-west1.firebasedatabase.app",
+    projectId: "dacha-43e83",
+    storageBucket: "dacha-43e83.firebasestorage.app",
+    messagingSenderId: "833331085546",
+    appId: "1:833331085546:web:bbc7e2c6a23c816ff7d793"
+  };
+  firebase.initializeApp(FIREBASE_CONFIG);
+  const auth = firebase.auth();
+  const db = firebase.database();
+
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const norm = s => String(s || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+  const words = q => [...new Set(norm(q).split(/\s+/).filter(w => w.length > 1))];
+
+  function renderDims() {
+    const box = $('kbDims'); if (!box || !KB) return;
+    const groups = {};
+    for (const d of KB.dimensions) (groups[d.section] ||= []).push(d);
+    let html = '';
+    for (const [sec, rows] of Object.entries(groups)) {
+      html += `<div class="kb-head"><h2>${esc(sec)}</h2><span>${rows.length}</span></div><table class="kb-table"><thead><tr><th>Параметр</th><th>Значение</th><th>Примечание</th></tr></thead><tbody>`;
+      for (const r of rows) html += `<tr><td>${esc(r.name)}</td><td>${esc(r.value)}</td><td>${esc(r.note)}</td></tr>`;
+      html += `</tbody></table>`;
+    }
+    box.innerHTML = html;
+    $('kbCount').textContent = KB.dimensions.length + ' параметров';
+  }
+  function renderDecisions() {
+    if (!KB) return;
+    $('kbDecisions').innerHTML = KB.decisions.map(d => `<div class="kb-dec"><b>${esc(d.title)}</b><p>${esc(d.text)}</p></div>`).join('');
+  }
+  function renderAll() {
+    if (!KB || $('kbAll').dataset.done) return;
+    $('kbAll').innerHTML = KB.sections.map(s => `<details class="kb-sec"><summary>${esc(s.title)}</summary><pre>${esc(s.text)}</pre></details>`).join('');
+    $('kbAll').dataset.done = '1';
+  }
+  const allDetails = $('kbAllDetails');
+  if (allDetails) allDetails.addEventListener('toggle', () => { if (allDetails.open) renderAll(); });
+
+  function search(q) {
+    if (!KB) return [];
+    const ws = words(q); if (!ws.length) return [];
+    return KB.chunks.map(c => {
+      const t = norm(c.text), s = norm(c.section);
+      let score = 0;
+      for (const w of ws) {
+        const n = (t.match(new RegExp(w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g')) || []).length;
+        score += n * 2 + (s.includes(w) ? 8 : 0);
+      }
+      if (score && t.includes(norm(q))) score += 12;
+      return { ...c, score };
+    }).filter(x => x.score > 0).sort((a, b) => b.score - a.score).slice(0, 12);
+  }
+  function snippet(text, ws) {
+    const i = text.toLowerCase().indexOf(ws[0] || '');
+    const a = Math.max(0, i > 40 ? i - 90 : 0);
+    let s = esc(text.slice(a, a + 420));
+    for (const w of ws) {
+      try { s = s.replace(new RegExp('(' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'gi'), '<mark>$1</mark>'); } catch (e) {}
+    }
+    return (a ? '…' : '') + s + (text.length > a + 420 ? '…' : '');
+  }
+  function showResults(q) {
+    if (!KB) { $('kbStatus').textContent = 'Сначала войдите — база ещё не загружена.'; return; }
+    const hits = search(q); const box = $('kbResults'); const home = $('kbHome');
+    box.hidden = false; home.hidden = true; $('kbAnswer').hidden = true;
+    $('kbResCount').textContent = hits.length + ' фрагментов';
+    $('kbHits').innerHTML = hits.length ? hits.map(h => `<div class="kb-hit"><b>${esc(h.section)}</b><p>${snippet(h.text, words(q))}</p></div>`).join('') : '<div class="kb-hit"><p>Ничего не найдено. Уточни запрос или открой все разделы.</p></div>';
+    $('kbStatus').textContent = 'Локальный поиск: ' + hits.length + ' совпадений.';
+  }
+  function resetHome() { $('kbResults').hidden = true; $('kbHome').hidden = false; $('kbAnswer').hidden = true; }
+  $('kbForm').addEventListener('submit', e => { e.preventDefault(); const q = $('kbQ').value.trim(); if (q) showResults(q); else resetHome(); });
+
+  const AI_ENDPOINT = ''; // URL отдельного Cloudflare Worker дачи (dacha-ai)
+  async function askAI() {
+    if (!KB) { $('kbStatus').textContent = 'Сначала войдите — база ещё не загружена.'; return; }
+    const q = $('kbQ').value.trim(); if (!q) { $('kbQ').focus(); return; }
+    const hits = search(q);
+    const baseline = 'АКТУАЛЬНЫЕ РЕШЕНИЯ:\n' + KB.decisions.map(d => '- ' + d.title + ': ' + d.text).join('\n') +
+      '\n\nКЛЮЧЕВЫЕ РАЗМЕРЫ:\n' + KB.dimensions.map(d => '- ' + d.section + ' / ' + d.name + ': ' + d.value + ' (' + d.note + ')').join('\n');
+    const context = baseline + '\n\nФРАГМЕНТЫ БАЗЫ:\n' + (hits.length ? hits : KB.chunks.slice(0, 8)).slice(0, 8).map(h => '[' + h.section + ']\n' + h.text).join('\n\n---\n\n');
+    const message = 'Ты — инженерный помощник по проекту дачи — сруба 6×6 в Нягани. Отвечай только по контексту; если данных нет — скажи. Актуальные решения приоритетнее старых разделов.\n\nВопрос: ' + q + '\n\nКонтекст:\n' + context;
+    const out = $('kbAnswer'); out.hidden = false; out.innerHTML = '<h2>Ответ ИИ</h2><p>Думаю…</p>';
+    try {
+      if (!AI_ENDPOINT) throw new Error('ИИ дачи ещё не подключён: нужен URL отдельного Worker dacha-ai.');
+      const r = await fetch(AI_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ question: q, context }) });
+      const j = await r.json();
+      if (j.error) throw new Error(j.error);
+      const answer = j.answer || 'Нет ответа.';
+      out.innerHTML = '<h2>Ответ ИИ</h2><p>' + esc(answer).replace(/\n/g, '<br>') + '</p>';
+    } catch (e) {
+      out.innerHTML = '<h2>Ответ ИИ</h2><p class="err">' + esc(e.message || e) + '</p>';
+    }
+  }
+  $('kbAsk').addEventListener('click', askAI);
+
+  function loadKB() {
+    $('kbStatus').textContent = 'Загружаем базу из Firebase…';
+    db.ref('dacha_kb').once('value').then(snap => {
+      const data = snap.val();
+      if (!data) throw new Error('В базе нет узла dacha_kb.');
+      KB = data;
+      $('kbAll').dataset.done = '';
+      renderDims(); renderDecisions();
+      $('kbStatus').textContent = 'База: ' + KB.sections.length + ' разделов, ' + KB.chunks.length + ' фрагментов, ' + KB.dimensions.length + ' размеров, ' + KB.decisions.length + ' решений.';
+    }).catch(e => { $('kbStatus').textContent = 'Ошибка загрузки: ' + (e.message || e); });
+  }
+
+  auth.onAuthStateChanged(user => {
+    if (user) {
+      $('kbAuth').hidden = true;
+      $('kbApp').hidden = false;
+      $('kbUserEmail').textContent = user.email || '';
+      if (!KB) loadKB();
+    } else {
+      $('kbAuth').hidden = false;
+      $('kbApp').hidden = true;
+      KB = null;
+    }
+  });
+
+  $('kbLoginForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const email = $('kbEmail').value.trim(), pwd = $('kbPass').value;
+    $('kbLoginErr').textContent = '';
+    $('kbLoginBtn').disabled = true;
+    try {
+      await auth.signInWithEmailAndPassword(email, pwd);
+    } catch (err) {
+      const map = {
+        'auth/invalid-credential': 'Неверный email или пароль',
+        'auth/wrong-password': 'Неверный пароль',
+        'auth/user-not-found': 'Пользователь не найден',
+        'auth/too-many-requests': 'Слишком много попыток, попробуйте позже',
+        'auth/unauthorized-domain': 'Домен не добавлен в Authorized domains Firebase'
+      };
+      $('kbLoginErr').textContent = map[err.code] || err.message;
+      $('kbLoginBtn').disabled = false;
+    }
+  });
+  $('kbLogout').addEventListener('click', () => auth.signOut());
+})();
+</script></body></html>

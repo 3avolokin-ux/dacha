@@ -1,0 +1,927 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
+/* встраивание в витрину: только сцена */
+body.embed{overflow:hidden}
+body.embed header,body.embed .panel,body.embed .hint,body.embed .bar,body.embed .labels{display:none!important}
+body.embed .app{height:100dvh;min-height:0}
+body.embed .stage{flex:1 1 auto!important;height:auto!important;min-height:0!important}
+</style></head><body>
+<title>Изометрия сруба 6 × 6</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:wght@500;700&family=Alegreya+Sans:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: сцена на весь экран, панель управления поверх сцены слева снизу; на телефоне панель под сценой */
+:root {
+  --bg: #e7ebe4;
+  --surface: rgba(248, 250, 246, 0.94);
+  --fg: #1c211c;
+  --muted: #5a6458;
+  --line: #c6cdc1;
+  --accent: #7a4c22;
+  --accent-ink: #ffffff;
+  --f-display: "Alegreya", Georgia, "Times New Roman", serif;
+  --f-body: "Alegreya Sans", "Segoe UI", system-ui, sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #131714; --surface: rgba(29, 34, 30, 0.94); --fg: #e5e9e2; --muted: #9aa396;
+    --line: #37403a; --accent: #d89c5f; --accent-ink: #1b1209; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #131714; --surface: rgba(29, 34, 30, 0.94); --fg: #e5e9e2; --muted: #9aa396;
+  --line: #37403a; --accent: #d89c5f; --accent-ink: #1b1209; color-scheme: dark;
+}
+html, body { height: 100%; }
+body { background: var(--bg); color: var(--fg); font-family: var(--f-body); font-size: 15px; line-height: 1.4; }
+.app { position: relative; height: 100%; display: flex; flex-direction: column; }
+header {
+  padding-block: 12px 6px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px;
+}
+h1 { font-family: var(--f-display); font-weight: 700; font-size: 1.55rem; margin: 0; text-wrap: balance; letter-spacing: 0.01em; }
+.sub { color: var(--muted); font-size: 0.92rem; }
+.stage { position: relative; flex: 1; min-height: 320px; }
+#scene { position: absolute; inset: 0; overflow: hidden; }
+#scene canvas { display: block; touch-action: none; }
+.labels { position: absolute; top: 0; left: 0; pointer-events: none; }
+.lbl {
+  font: 500 12.5px/1.2 var(--f-body); color: var(--fg); background: var(--surface);
+  border: 1px solid var(--line); padding: 3px 8px; border-radius: 6px; white-space: nowrap;
+  display: flex; gap: 6px; align-items: baseline;
+}
+.lbl span { font: 400 11px var(--f-mono); color: var(--muted); }
+
+.panel {
+  position: absolute; left: max(16px, env(safe-area-inset-left, 0px)); bottom: 16px;
+  width: 300px; max-height: calc(100% - 90px); overflow: auto;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
+  padding: 14px; display: flex; flex-direction: column; gap: 14px;
+  backdrop-filter: blur(6px);
+}
+.group { display: flex; flex-direction: column; gap: 7px; }
+.cap { font: 500 11px var(--f-mono); text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+.seg { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+.seg.two { grid-template-columns: repeat(2, 1fr); }
+.seg.three { grid-template-columns: repeat(3, 1fr); }
+.seg button {
+  font: 500 13px var(--f-body); color: var(--fg); background: transparent;
+  border: 1px solid var(--line); border-radius: 6px; padding: 6px 0; cursor: pointer;
+}
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.seg button:focus-visible, .copy:focus-visible, summary:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.range { display: flex; align-items: center; gap: 10px; }
+.range input { flex: 1; accent-color: var(--accent); }
+.range output { font: 400 12px var(--f-mono); min-width: 3.2em; text-align: right; font-variant-numeric: tabular-nums; }
+.checks { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 10px; }
+.checks label { display: flex; gap: 7px; align-items: center; cursor: pointer; font-size: 14px; }
+.checks input { accent-color: var(--accent); }
+.rooms { display: grid; grid-template-columns: 1fr auto; gap: 3px 12px; margin: 0; font-size: 14px; }
+.rooms dd { margin: 0; font: 400 12.5px var(--f-mono); color: var(--muted); text-align: right; font-variant-numeric: tabular-nums; }
+.rooms dt { margin: 0; }
+.note { color: var(--muted); font-size: 12.5px; margin: 0; }
+details { border-top: 1px solid var(--line); padding-top: 10px; }
+summary { cursor: pointer; font-weight: 700; font-size: 14px; }
+.prompt { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+.prompt textarea {
+  width: 100%; box-sizing: border-box; min-height: 150px; resize: vertical;
+  font: 400 12.5px/1.45 var(--f-body); color: var(--fg); background: transparent;
+  border: 1px solid var(--line); border-radius: 6px; padding: 8px;
+}
+.prow { display: flex; justify-content: space-between; align-items: center; }
+.copy {
+  font: 500 12.5px var(--f-body); background: transparent; color: var(--accent);
+  border: 1px solid var(--accent); border-radius: 6px; padding: 3px 10px; cursor: pointer;
+}
+.hint {
+  position: absolute; right: max(16px, env(safe-area-inset-right, 0px)); bottom: 16px;
+  font: 400 11.5px var(--f-mono); color: var(--muted); pointer-events: none; text-align: right;
+  background: var(--surface); padding: 3px 8px; border-radius: 6px;
+}
+.bar { position: absolute; left: 0; right: 0; height: 0; background: #000; pointer-events: none; z-index: 2; transition: height .5s ease; }
+.bar.top { top: 0; } .bar.bot { bottom: 0; }
+.err { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); padding: 24px; text-align: center; }
+
+@media (max-width: 680px) {
+  .app { height: auto; min-height: 100%; }
+  .stage { flex: none; height: 64vh; }
+  .panel {
+    position: static; width: auto; max-height: none; backdrop-filter: none;
+    margin-block: 12px 20px;
+    margin-left: max(16px, env(safe-area-inset-left, 0px));
+    margin-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+  .hint { display: none; }
+}
+</style>
+
+<div class="app">
+  <header>
+    <h1>Сруб 6 × 6</h1>
+    <span class="sub">СНТ, Нягань · планировка и остекление, решения 2026</span>
+  </header>
+  <div class="stage">
+    <div id="scene"></div>
+    <div class="bar top" id="bar-top"></div><div class="bar bot" id="bar-bot"></div>
+    <div class="hint">вращать: перетащить · масштаб: колесо или щипок</div>
+  </div>
+  <aside class="panel" aria-label="Управление моделью">
+    <div class="group">
+      <span class="cap">Режим</span>
+      <div class="seg two" role="group" aria-label="Режим" data-group="mode">
+        <button id="m-scheme" data-v="scheme" aria-pressed="true">Схема</button>
+        <button id="m-cine" data-v="cine" aria-pressed="false">Кино</button>
+      </div>
+    </div>
+    <div class="group">
+      <span class="cap">Вид</span>
+      <div class="seg" role="group" aria-label="Вид" data-group="view">
+        <button id="v-front" data-view="front" aria-pressed="true">Спереди</button>
+        <button id="v-back" data-view="back" aria-pressed="false">Сзади</button>
+        <button id="v-side" data-view="side" aria-pressed="false">Сбоку</button>
+        <button id="v-plan" data-view="plan" aria-pressed="false">План</button>
+      </div>
+    </div>
+    <div class="group">
+      <span class="cap">Освещение</span>
+      <div class="seg two" role="group" aria-label="Освещение" data-group="light">
+        <button id="l-day" data-v="day" aria-pressed="true">День</button>
+        <button id="l-eve" data-v="eve" aria-pressed="false">Вечер</button>
+      </div>
+    </div>
+    <div class="group">
+      <span class="cap">Фронтон</span>
+      <div class="seg three" role="group" aria-label="Цвет фронтона" data-group="gable">
+        <button id="g-wood" data-v="#a98a63" aria-pressed="true">Под бревно</button>
+        <button id="g-yel" data-v="#d8b24c" aria-pressed="false">Желтый</button>
+        <button id="g-dark" data-v="#3b332c" aria-pressed="false">Темный</button>
+      </div>
+    </div>
+    <div class="group">
+      <label class="cap" for="roof">Кровля, непрозрачность</label>
+      <div class="range"><input id="roof" type="range" min="0" max="100" value="28"><output id="roof-out" for="roof">28%</output></div>
+    </div>
+    <div class="checks">
+      <label><input id="c-labels" type="checkbox" checked> Подписи</label>
+      <label><input id="c-rafters" type="checkbox" checked> Стропила</label>
+      <label><input id="c-ceiling" type="checkbox"> Потолок</label>
+            <label><input id="c-hq" type="checkbox" checked> Объемные тени</label>
+    </div>
+    <div class="group">
+      <span class="cap">Помещения</span>
+      <dl class="rooms">
+        <dt>Кухня-гостиная</dt><dd>≈ 20,5 м²</dd>
+        <dt>Детская</dt><dd>≈ 5,6 м²</dd>
+        <dt>Санузел</dt><dd>≈ 4,5 м²</dd>
+        <dt>Веранда открытая</dt><dd>6,0 × 2,5 м</dd>
+      </dl>
+    </div>
+    <p class="note">Размеры на глаз, без рулетки. Высота в чистоте около 2,25 м, уклон кровли принят 40°.</p>
+    <details>
+      <summary>Промпт для картинки</summary>
+      <div class="prompt">
+        <div class="prow"><span class="cap">Русский</span><button class="copy" id="copy-ru" data-for="p-ru">Копировать</button></div>
+        <textarea id="p-ru" readonly>Изометрическая 3D-иллюстрация в разрезе: небольшой сибирский дачный дом 6 × 6 м из бревна ручной окорки, рубка углов в лапу без выпусков бревен. Снаружи бревно серебристо-серое от времени, внутри бревно под маслом медового оттенка, широкая доска пола. Двускатная крыша из сиреневого профлиста, полупрозрачная: сквозь нее видны стропила и весь интерьер. Холодный чердак, плоский дощатый потолок на высоте 2,25 м. Дом стоит на винтовых сваях со стальной обвязкой в 0,6 м над ровным песчаным грунтом с пятнами мха. Главный фронтон почти полностью остеклен и симметричен: две одинаковые панорамные пластиковые конструкции 1,75 × 2,0 м в антрацитовом профиле, слева входная группа с остекленной дверью, справа глухое окно в пол из двух половин с таким же импостом, как у входной группы, между ними узкий бревенчатый простенок. Они выходят на открытую веранду 6 × 3 м из лиственницы с перилами и деревянными ступенями по центру. Внутри: кухня-гостиная около 20 м²; кухня 2 м вдоль боковой стены, мойка под окном; вешалка у двери; черная печь-камин с большим стеклом на металлическом листе, отступив от фасада вглубь комнаты, стальная труба через крышу; обеденный стол на четверых в углу между окнами; серый диван у светлой каркасной перегородки из вагонки. За перегородкой маленькая детская с односпальной кроватью вдоль задней стены и письменным столом, и санузел с торфяным туалетом, раковиной под узким окном с матовым стеклом и белым бойлером. Боковые окна 1,4 × 0,95 м из двух половин и два узких окна заднего фасада такой же высоты, все окна в черном профиле в светлой деревянной обсаде. Сзади и сбоку высокие сосны. Поздняя осень, вечер, теплый свет из окон и огонь в печи, мангал на площадке в 6 м перед верандой. Стиль: архитектурная диорама, ортографическая камера, мягкий рассеянный свет, высокая детализация. Без людей, без надписей, без душевой кабины, без второго этажа, без кирпичной трубы, без бетонного фундамента.</textarea>
+        <div class="prow"><span class="cap">English</span><button class="copy" id="copy-en" data-for="p-en">Копировать</button></div>
+        <textarea id="p-en" readonly>Isometric 3D cutaway illustration of a small Siberian log cabin, 6 × 6 m, hand-hewn pine logs, flush dovetail corners with no protruding log ends. Exterior logs weathered silver-grey, interior logs oiled honey tone, wide plank floor. Gable roof of lilac-violet corrugated metal sheet rendered semi-transparent, revealing the rafters and the whole interior. Cold attic with a flat plank ceiling at 2.25 m. The cabin stands on steel screw piles with a steel frame 0.6 m above flat sandy ground with patches of moss. The front gable is almost fully glazed and symmetrical: two identical 1.75 × 2.0 m anthracite uPVC glazed units, an entrance unit with a glass door on the left and a fixed non-opening floor-to-ceiling window on the right split into two panes by a mullion matching the entrance unit, separated by a narrow log pier, opening onto an open 6 × 3 m larch deck with railing and central wooden steps. Interior: a 20 m² kitchen-living room; 2 m kitchen counter along the side wall with the sink under the window; coat hooks by the door; black wood-burning stove with a large glass door on a steel floor plate, set back from the facade into the room, steel flue through the roof; dining table for four in the corner between windows; grey sofa against a light timber partition. Behind the partition: a tiny kids room with a single bed along the back wall and a small desk, and a bathroom with a compost toilet, a washbasin under a narrow frosted window and a white water heater. Side windows 1.4 × 0.95 m split into two panes and two narrow back windows of the same height; every window has black frames set in light wooden casings. Tall pine forest behind and to the side. Late autumn evening, warm light from the windows and the stove fire, a barbecue grill on a stone pad 6 m in front of the deck. Style: architectural diorama, orthographic camera, soft global illumination, highly detailed. No people, no text, no shower, no second floor, no brick chimney, no concrete foundation.</textarea>
+      </div>
+    </details>
+  </aside>
+</div>
+
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+<script>
+document.querySelectorAll('.copy').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const ta = document.getElementById(btn.dataset.for);
+    const done = () => { btn.textContent = 'Скопировано'; setTimeout(() => btn.textContent = 'Копировать', 1600); };
+    const fallback = () => { ta.focus(); ta.select(); btn.textContent = 'Выделено, Ctrl+C'; };
+    try { navigator.clipboard.writeText(ta.value).then(done, fallback); } catch (e) { fallback(); }
+  });
+});
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+
+const host = document.getElementById('scene');
+let renderer;
+try {
+  renderer = new THREE.WebGLRenderer({ antialias: true });
+} catch (e) {
+  host.innerHTML = '<div class="err">Браузер не поддерживает WebGL, 3D-модель не отображается.</div>';
+  throw e;
+}
+const isPhone = Math.min(window.innerWidth, window.innerHeight) < 600;
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isPhone ? 1.5 : 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.0;
+host.appendChild(renderer.domElement);
+const labelR = new CSS2DRenderer();
+labelR.domElement.className = 'labels';
+host.appendChild(labelR.domElement);
+
+const scene = new THREE.Scene();
+// отражения для стекла и металла
+const pmrem = new THREE.PMREMGenerator(renderer);
+const envTex = pmrem.fromScene(new RoomEnvironment(renderer), 0.04).texture;
+scene.environment = envTex;
+
+const S = 8.2;
+const cam = new THREE.OrthographicCamera(-S, S, S, -S, 0.1, 400);
+const target = new THREE.Vector3(3, 1.7, 0.9);
+const VIEWS = {
+  front: new THREE.Vector3(-1, 1, -1),
+  back: new THREE.Vector3(1, 1, 1),
+  side: new THREE.Vector3(1.25, 0.9, -0.75),
+  plan: new THREE.Vector3(0, 1, -0.002)
+};
+const DIST = 60;
+cam.position.copy(target).add(VIEWS.front.clone().normalize().multiplyScalar(DIST));
+const controls = new OrbitControls(cam, renderer.domElement);
+controls.target.copy(target);
+controls.enableDamping = true;
+controls.dampingFactor = 0.08;
+controls.minZoom = 0.6; controls.maxZoom = 5;
+controls.maxPolarAngle = Math.PI / 2 - 0.04;
+
+// ---------- освещение ----------
+const hemi = new THREE.HemisphereLight(0xe4ecf2, 0x8c7a58, 0.7);
+scene.add(hemi);
+const sun = new THREE.DirectionalLight(0xfff1dc, 2.6);
+sun.position.set(-7, 16, -9);
+sun.target.position.set(3, 0, 3);
+sun.castShadow = true;
+sun.shadow.mapSize.set(isPhone ? 2048 : 4096, isPhone ? 2048 : 4096);
+Object.assign(sun.shadow.camera, { left: -17, right: 17, top: 17, bottom: -17, near: 1, far: 60 });
+sun.shadow.bias = -0.0004;
+sun.shadow.normalBias = 0.02;
+sun.shadow.radius = 3;
+scene.add(sun, sun.target);
+
+// ---------- материалы и текстуры ----------
+function canvasTex(w, h, draw, color = true) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  draw(c.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  if (color) t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 8;
+  return t;
+}
+let seed = 7;
+const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+
+// волокна бревна: светлая основа, длинные волнистые прожилки, сучки, трещины усушки
+function drawGrain(g, w, h, dark) {
+  g.fillStyle = '#ffffff'; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 160; i++) {
+    const x = rnd() * w, a = 0.04 + rnd() * 0.13, lw = 0.6 + rnd() * 2.2;
+    g.strokeStyle = `rgba(${dark ? '40,28,16' : '70,48,26'},${a})`; g.lineWidth = lw; g.beginPath(); g.moveTo(x, 0);
+    for (let y = 0; y <= h; y += 24) g.lineTo(x + Math.sin(y * 0.012 + i) * 3, y);
+    g.stroke();
+  }
+  for (let i = 0; i < 9; i++) {
+    const x = rnd() * w, y = rnd() * h;
+    const gr = g.createRadialGradient(x, y, 0, x, y, 9);
+    gr.addColorStop(0, 'rgba(60,35,15,0.65)'); gr.addColorStop(1, 'rgba(60,35,15,0)');
+    g.fillStyle = gr; g.beginPath(); g.ellipse(x, y, 5, 10, 0, 0, 7); g.fill();
+  }
+  for (let i = 0; i < 4; i++) {
+    const x = rnd() * w, y = rnd() * h * 0.6, L = 60 + rnd() * 160;
+    g.strokeStyle = 'rgba(30,18,8,0.55)'; g.lineWidth = 1.4; g.beginPath(); g.moveTo(x, y);
+    for (let k = 0; k < L; k += 10) g.lineTo(x + Math.sin(k * 0.05) * 1.5, y + k);
+    g.stroke();
+  }
+}
+const grain = canvasTex(256, 512, (g, w, h) => drawGrain(g, w, h));
+const grainBump = canvasTex(256, 512, (g, w, h) => { seed = 11; drawGrain(g, w, h, true); }, false);
+grain.repeat.set(1, 1.5); grainBump.repeat.set(1, 1.5);
+const endGrain = canvasTex(128, 128, (g, w, h) => {
+  g.fillStyle = '#f1e2c6'; g.fillRect(0, 0, w, h);
+  for (let r = 3; r < 66; r += 3 + rnd() * 3) { g.strokeStyle = `rgba(130,85,40,${0.18 + rnd() * 0.22})`; g.lineWidth = 1 + rnd(); g.beginPath(); g.arc(64 + rnd() * 2, 64 + rnd() * 2, r, 0, 7); g.stroke(); }
+  g.strokeStyle = 'rgba(70,40,15,0.5)'; g.lineWidth = 1.6; g.beginPath(); g.moveTo(64, 64); g.lineTo(108, 22); g.stroke();
+});
+const boards = (vertical, gap = 3) => canvasTex(128, 128, (g, w, h) => {
+  g.fillStyle = '#ffffff'; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 40; i++) { g.fillStyle = `rgba(70,45,20,${0.03 + rnd() * 0.07})`; vertical ? g.fillRect(rnd() * w, 0, 1 + rnd(), h) : g.fillRect(0, rnd() * h, w, 1 + rnd()); }
+  g.fillStyle = 'rgba(40,25,10,0.55)';
+  vertical ? g.fillRect(w - gap, 0, gap, h) : g.fillRect(0, h - gap, w, gap);
+});
+const ribs = canvasTex(8, 64, (g, w, h) => {
+  g.fillStyle = '#ffffff'; g.fillRect(0, 0, w, h);
+  g.fillStyle = 'rgba(0,0,0,0.28)'; g.fillRect(0, 0, w, 10);
+  g.fillStyle = 'rgba(255,255,255,0.9)'; g.fillRect(0, 12, w, 4);
+});
+// грунт: песок с пятнами мха и хвои
+const groundTex = canvasTex(512, 512, (g, w, h) => {
+  g.fillStyle = '#cdbf96'; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 2600; i++) { const v = 150 + rnd() * 70; g.fillStyle = `rgba(${v},${v - 12},${v - 45},0.35)`; g.fillRect(rnd() * w, rnd() * h, 1 + rnd() * 2, 1 + rnd() * 2); }
+  for (let i = 0; i < 70; i++) {
+    const x = rnd() * w, y = rnd() * h, r = 8 + rnd() * 40;
+    const gr = g.createRadialGradient(x, y, 0, x, y, r);
+    const c = rnd() < 0.5 ? '118,132,72' : '138,142,86';
+    gr.addColorStop(0, `rgba(${c},0.75)`); gr.addColorStop(1, `rgba(${c},0)`);
+    g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
+  }
+  for (let i = 0; i < 500; i++) { g.strokeStyle = 'rgba(120,80,45,0.35)'; g.lineWidth = 0.8; const x = rnd() * w, y = rnd() * h, a = rnd() * 6.3; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * 4, y + Math.sin(a) * 4); g.stroke(); }
+});
+groundTex.repeat.set(6, 6);
+
+// небо: вертикальный градиент, отдельный для дня и вечера
+const skyTex = (top, mid, bottom) => canvasTex(4, 256, (g, w, h) => {
+  const gr = g.createLinearGradient(0, 0, 0, h);
+  gr.addColorStop(0, top); gr.addColorStop(0.62, mid); gr.addColorStop(1, bottom);
+  g.fillStyle = gr; g.fillRect(0, 0, w, h);
+});
+const SKY = { day: skyTex('#9fbfd8', '#dbe6ea', '#eef0e6'), eve: skyTex('#1d2a44', '#3e4b6a', '#8d6e66') };
+
+const M = {};
+const std = (key, color, o = {}) => (M[key] ||= new THREE.MeshStandardMaterial({ color, roughness: 0.85, ...o }));
+const logMats = ['#a58b69', '#9c8262', '#ad936f', '#967d5f', '#a88e6b'].map((c, i) => std('log' + i, c, { map: grain, bumpMap: grainBump, bumpScale: 1.6, roughness: 0.9 }));
+const endMat = std('logEnd', '#d9b98c', { map: endGrain, roughness: 0.95 });
+const frameMat = std('frame', '#c9ab7f', { map: boards(true, 1), bumpMap: grainBump, bumpScale: 0.6 });
+const glassMat = new THREE.MeshPhysicalMaterial({ color: 0xdbe9f0, roughness: 0.02, metalness: 0, transparent: true, opacity: 0.22, depthWrite: false, envMapIntensity: 1.6, clearcoat: 1 });
+const steel = std('steel', '#7c8288', { metalness: 0.7, roughness: 0.4 });
+const pvcMat = std('pvc', '#202326', { roughness: 0.35, metalness: 0.2 });
+const handleMat = std('handle', '#c9ccce', { metalness: 0.9, roughness: 0.25 });
+
+// ---------- примитивы ----------
+function addBox(x0, x1, y0, y1, z0, z1, mat, parent = scene, shadow = true) {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(Math.abs(x1 - x0), Math.abs(y1 - y0), Math.abs(z1 - z0)), mat);
+  m.position.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2);
+  m.castShadow = shadow; m.receiveShadow = true;
+  parent.add(m); return m;
+}
+function addCyl(r, x, y0, y1, z, mat, parent = scene, seg = 16) {
+  const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, y1 - y0, seg), mat);
+  m.position.set(x, (y0 + y1) / 2, z); m.castShadow = true; m.receiveShadow = true;
+  parent.add(m); return m;
+}
+
+// ---------- размеры ----------
+const F = 0.9;          // чистый пол
+const R = 0.115;        // радиус бревна
+const STEP = 0.2;       // шаг венцов
+const N = 13;           // венцов
+const W0 = 0.67 + 0.02 + N * STEP + 0.04; // верх стен ≈ 3,33
+const CEIL = F + 2.25;
+const ROOF_ANG = 40 * Math.PI / 180;
+const TAN = Math.tan(ROOF_ANG), COS = Math.cos(ROOF_ANG), SIN = Math.sin(ROOF_ANG);
+const WALLC = { front: 0.11, back: 5.89, left: 0.11, right: 5.89 };
+
+// ---------- сваи и обвязка ----------
+for (const x of [0.11, 3, 5.89]) for (const z of [0.11, 3, 3.92, 5.89]) addCyl(0.066, x, 0, 0.56, z, steel);
+addBox(0.06, 5.94, 0.55, 0.67, 0.05, 0.17, steel);
+addBox(0.06, 5.94, 0.55, 0.67, 5.83, 5.95, steel);
+addBox(0.05, 0.17, 0.55, 0.67, 0.06, 5.94, steel);
+addBox(5.83, 5.95, 0.55, 0.67, 0.06, 5.94, steel);
+addBox(0.17, 5.83, 0.55, 0.67, 3.87, 3.97, steel);
+addBox(0.22, 5.78, 0.67, F - 0.01, 0.22, 5.78, std('subfloor', '#5d4a36'));
+
+// ---------- проемы ----------
+const openings = { front: [], back: [], left: [], right: [] };
+function wallBox(wall, a0, a1, y0, y1, d0, d1, mat, shadow = true) {
+  const c = WALLC[wall], s = (wall === 'front' || wall === 'left') ? 1 : -1;
+  const e0 = c + s * d0, e1 = c + s * d1, lo = Math.min(e0, e1), hi = Math.max(e0, e1);
+  return (wall === 'front' || wall === 'back') ? addBox(a0, a1, y0, y1, lo, hi, mat, scene, shadow) : addBox(lo, hi, y0, y1, a0, a1, mat, scene, shadow);
+}
+// обсада проема из доски
+function casing(wall, a0, a1, y0, y1) {
+  const t = 0.05, D = 0.27;
+  for (const p of [[a0 - t, a0, y0 - t, y1 + t], [a1, a1 + t, y0 - t, y1 + t], [a0 - t, a1 + t, y1, y1 + t], [a0 - t, a1 + t, y0 - t, y0]]) wallBox(wall, p[0], p[1], p[2], p[3], -D / 2, D / 2, frameMat);
+  // наличник над проемом снаружи, закрывает компенсационный зазор
+  wallBox(wall, a0 - 0.1, a1 + 0.1, y1 + t, y1 + t + 0.1, -D / 2 - 0.03, -D / 2, frameMat);
+}
+// витраж в пол во фронтоне: 4 поля, левое поле распашная дверь, остальные глухие
+const glassPanes = [];
+function vitrage(wall, a0, a1, y0, y1, panes, doorIdx) {
+  openings[wall].push({ a0, a1, y0, y1 });
+  casing(wall, a0, a1, y0, y1);
+  const f = 0.07, pw = (a1 - a0) / panes;
+  for (const p of [[a0, a1, y1 - f, y1], [a0, a1, y0, y0 + 0.04]]) wallBox(wall, p[0], p[1], p[2], p[3], -0.05, 0.05, pvcMat);
+  for (let k = 0; k <= panes; k++) { const x = a0 + pw * k; wallBox(wall, Math.max(a0, x - f / 2), Math.min(a1, x + f / 2), y0, y1, -0.05, 0.05, pvcMat); }
+  for (let k = 0; k < panes; k++) {
+    const g = wallBox(wall, a0 + pw * k + f / 2, a0 + pw * (k + 1) - f / 2, y0 + 0.04, y1 - f, -0.004, 0.004, glassMat, false);
+    g.receiveShadow = false; glassPanes.push(g);
+  }
+  if (doorIdx != null) {
+    const l0 = a0 + pw * doorIdx + f / 2, l1 = a0 + pw * (doorIdx + 1) - f / 2;
+    for (const p of [[l0, l0 + 0.06, y0, y1 - f], [l1 - 0.06, l1, y0, y1 - f], [l0, l1, y1 - f - 0.06, y1 - f], [l0, l1, y0 + 0.04, y0 + 0.14]]) wallBox(wall, p[0], p[1], p[2], p[3], -0.07, 0.07, pvcMat);
+    const hx = l1 - 0.12;
+    wallBox(wall, hx - 0.015, hx + 0.015, y0 + 0.8, y0 + 1.35, -0.12, 0.12, handleMat);
+  }
+}
+// фронтон: витраж 4,3 × 1,9, простенки у углов по 0,6 от внутренней грани
+// фронтон: две одинаковые ПВХ-конструкции 1,75 × 2,0, простенки 0,8 / 0,9 / 0,8
+function pvc(wall, a0, a1, y0, y1, doorLeft) {
+  openings[wall].push({ a0, a1, y0, y1 });
+  casing(wall, a0, a1, y0, y1);
+  const f = 0.065, s = (a0 + a1) / 2;
+  // наружная рама и центральный импост; без внутренних переплётов и ручек
+  for (const p of [[a0, a0 + f, y0, y1], [a1 - f, a1, y0, y1], [a0, a1, y1 - f, y1], [a0, a1, y0, y0 + f], [s - f / 2, s + f / 2, y0, y1]]) wallBox(wall, p[0], p[1], p[2], p[3], -0.04, 0.04, pvcMat);
+  const g = wallBox(wall, a0 + f, a1 - f, y0 + f, y1 - f, -0.005, 0.005, glassMat, false);
+  g.receiveShadow = false; glassPanes.push(g);
+}
+pvc('front', 0.65, 2.40, F + 0.02, F + 2.05, true);  // входная группа 1750 × 2050
+pvc('front', 3.60, 5.35, F + 0.02, F + 2.05, false); // глухое окно 1750 × 2050
+// боковые и задние окна: черный ПВХ, одна поворотно-откидная створка
+const frost = new THREE.MeshPhysicalMaterial({ color: 0xeef1f2, roughness: 0.6, transparent: true, opacity: 0.8 });
+function pvcWin(wall, a0, a1, y0, y1, split, sashAt, frosted) {
+  openings[wall].push({ a0, a1, y0, y1 });
+  casing(wall, a0, a1, y0, y1);
+  const f = 0.065, s = (a0 + a1) / 2;
+  // наружная рама и центральный импост (если створок две); без наличников-полос
+  for (const p of [[a0, a0 + f, y0, y1], [a1 - f, a1, y0, y1], [a0, a1, y1 - f, y1], [a0, a1, y0, y0 + f]]) wallBox(wall, p[0], p[1], p[2], p[3], -0.04, 0.04, pvcMat);
+  if (split) wallBox(wall, s - f / 2, s + f / 2, y0, y1, -0.04, 0.04, pvcMat);
+  const g = wallBox(wall, a0 + f, a1 - f, y0 + f, y1 - f, -0.005, 0.005, frosted ? frost : glassMat, false);
+  g.receiveShadow = false; if (!frosted) glassPanes.push(g);
+}
+pvcWin('left', 1.10, 3.10, F + 0.85, F + 1.96, true, 'a0');  // восток: проем 2000 × 1110
+pvcWin('right', 1.10, 3.10, F + 0.85, F + 1.96, true, 'a1'); // запад: проем 2000 × 1110
+pvcWin('back', 0.86, 1.68, F + 0.17, F + 1.81, false, null, true); // санузел 800 × 1640, матовое
+pvcWin('back', 4.32, 5.14, F + 0.17, F + 1.81, false, null);       // детская 800 × 1640
+
+// ---------- венцы ----------
+function cut(segs, a, b) {
+  const out = [];
+  for (const [s, e] of segs) {
+    if (b <= s || a >= e) { out.push([s, e]); continue; }
+    if (a > s) out.push([s, a]);
+    if (b < e) out.push([b, e]);
+  }
+  return out;
+}
+let li = 0;
+const logGeo = {};
+function logRun(wall, yc) {
+  let segs = [[0, 6]];
+  for (const o of openings[wall]) if (yc > o.y0 - R - 0.02 && yc < o.y1 + R + 0.02) segs = cut(segs, o.a0 - 0.05, o.a1 + 0.05);
+  for (const [a, b] of segs) {
+    if (b - a < 0.06) continue;
+    const key = (b - a).toFixed(3);
+    const geo = logGeo[key] ||= new THREE.CylinderGeometry(R, R, b - a, 28, 1);
+    const m = new THREE.Mesh(geo, [logMats[(li++) % logMats.length], endMat, endMat]);
+    if (wall === 'front' || wall === 'back') { m.rotation.z = Math.PI / 2; m.position.set((a + b) / 2, yc, WALLC[wall]); }
+    else { m.rotation.x = Math.PI / 2; m.position.set(WALLC[wall], yc, (a + b) / 2); }
+    m.castShadow = true; m.receiveShadow = true; scene.add(m);
+  }
+}
+for (let i = 0; i < N; i++) {
+  const y1 = 0.67 + 0.11 + i * STEP, y2 = y1 + STEP / 2;
+  logRun('front', y1); logRun('back', y1);
+  logRun('left', y2); logRun('right', y2);
+}
+
+// ---------- фронтоны ----------
+const gableMat = new THREE.MeshStandardMaterial({ color: '#c9a878', roughness: 0.9, map: (() => { const t = boards(true, 6); t.repeat.set(1 / 0.16, 1); return t; })(), bumpMap: grainBump, bumpScale: 0.8 });
+// оба фронтона одного цвета/материала
+const gableBackMat = gableMat;
+function gable(z0, mat) {
+  const sh = new THREE.Shape();
+  sh.moveTo(-0.02, W0 - 0.02); sh.lineTo(6.02, W0 - 0.02); sh.lineTo(3, W0 + 3 * TAN); sh.closePath();
+  const m = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: 0.04, bevelEnabled: false }), mat);
+  m.position.z = z0; m.castShadow = true; m.receiveShadow = true; scene.add(m);
+}
+gable(-0.02, gableMat);
+gable(5.98, gableBackMat);
+
+// ---------- пол, потолок ----------
+const floorTex = boards(true); floorTex.repeat.set(5.56 / 0.15, 1);
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(5.56, 5.56), std('floor', '#c69866', { map: floorTex, roughness: 0.55 }));
+floor.rotation.x = -Math.PI / 2; floor.position.set(3, F, 3); floor.receiveShadow = true; scene.add(floor);
+
+const ceilTex = boards(true); ceilTex.repeat.set(5.56 / 0.15, 1);
+const ceiling = new THREE.Mesh(new THREE.PlaneGeometry(5.56, 5.56),
+  new THREE.MeshStandardMaterial({ color: '#d9c39c', map: ceilTex, transparent: true, opacity: 0.85, side: THREE.DoubleSide, roughness: 0.9 }));
+ceiling.rotation.x = Math.PI / 2; ceiling.position.set(3, CEIL, 3); ceiling.visible = false; scene.add(ceiling);
+
+// ---------- перегородки ----------
+const vagTex = boards(true, 2); vagTex.repeat.set(1 / 0.1, 1);
+const vag = std('vag', '#e3cfa8', { map: vagTex });
+const PZ = 3.92, PT = 0.05;
+for (const [a, b] of [[0.22, 1.0], [1.75, 4.89], [5.64, 5.78]]) addBox(a, b, F, CEIL, PZ - PT, PZ + PT, vag);
+for (const [a, b] of [[1.0, 1.75], [4.85, 5.6]]) addBox(a, b, F + 2.0, CEIL, PZ - PT, PZ + PT, vag);
+addBox(2.7, 2.8, F, CEIL, PZ + PT, 5.78, vag);
+// центральная стойка 50 × 150 под конёк (решение 23.11.2026)
+addBox(2.725, 2.875, F, CEIL, PZ - 0.025, PZ + 0.025, std('post', '#8a6a45', { map: grain, roughness: 0.8 }));
+// двери санузла и детской открываются наружу, в кухню-гостиную
+function leaf(hx, hz, dir, angle) {
+  const g = new THREE.Group(); g.position.set(hx, F, hz);
+  addBox(dir > 0 ? 0 : -0.74, dir > 0 ? 0.74 : 0, 0, 1.98, -0.02, 0.02, std('idoor', '#bfa27a', { map: boards(true, 1) }), g);
+  g.rotation.y = angle; scene.add(g);
+}
+leaf(1.0, PZ - PT, 1, THREE.MathUtils.degToRad(62));
+leaf(5.64, PZ - PT, -1, THREE.MathUtils.degToRad(-62));
+
+// ---------- кухня ----------
+addBox(0.22, 0.82, F, F + 0.82, 0.8, 3.7, std('cab', '#5f6b62', { roughness: 0.6 }));
+for (let z = 0.8; z < 3.65; z += 0.5) addBox(0.81, 0.83, F + 0.6, F + 0.62, z + 0.18, z + 0.32, handleMat, scene, false);
+addBox(0.2, 0.84, F + 0.82, F + 0.86, 0.78, 3.72, std('top', '#8c6a46', { map: boards(false, 0), roughness: 0.5 }));
+addBox(0.32, 0.72, F + 0.84, F + 0.87, 1.45, 1.95, std('sink', '#c8cdd1', { metalness: 0.8, roughness: 0.25 }));
+addBox(0.3, 0.74, F + 0.86, F + 0.88, 3.23, 3.53, std('hob', '#1c1c1c', { roughness: 0.15 }));
+addBox(0.25, 0.3, F + 0.86, F + 1.15, 1.68, 1.72, handleMat); // смеситель
+// холодильник под столешницей у южного торца, СВЧ под варочной
+addBox(0.22, 0.82, F + 0.04, F + 0.80, 0.82, 1.36, std('fridge', '#b9bec1', { metalness: 0.35, roughness: 0.35 }));
+addBox(0.22, 0.82, F + 0.09, F + 0.55, 3.20, 3.56, std('mw', '#2a2b2c', { metalness: 0.3, roughness: 0.4 }));
+// вешалка
+addBox(0.22, 0.26, F + 1.6, F + 1.72, 0.3, 0.85, std('hook', '#7a5a3a'));
+addBox(0.27, 0.36, F + 0.85, F + 1.6, 0.42, 0.72, std('coat', '#3f5a48', { roughness: 1 }));
+
+// ---------- печь-камин ----------
+addBox(2.35, 3.45, F, F + 0.012, 0.25, 1.25, std('plate', '#8e9194', { metalness: 0.6, roughness: 0.35 }));
+addBox(2.62, 3.18, F, F + 0.95, 0.57, 1.05, std('stove', '#1e1e1f', { roughness: 0.55, metalness: 0.3 }));
+const glow = new THREE.MeshStandardMaterial({ color: '#ffb35c', emissive: '#ff7a1a', emissiveIntensity: 1.6 });
+addBox(2.72, 3.08, F + 0.28, F + 0.74, 1.05, 1.055, glow, scene, false);
+const fire = new THREE.PointLight(0xff8a3c, 6, 5, 2); fire.position.set(2.9, F + 0.55, 0.8); scene.add(fire);
+const RIDGE = W0 + 0.09 + 3 * TAN;
+addCyl(0.08, 2.9, F + 0.95, CEIL, 0.81, std('pipe', '#202022', { metalness: 0.4, roughness: 0.5 }));
+addCyl(0.1, 2.9, CEIL, RIDGE + 0.75, 0.81, std('flue', '#b7bcc1', { metalness: 0.9, roughness: 0.25 }));
+const capc = new THREE.Mesh(new THREE.ConeGeometry(0.2, 0.16, 16), M.flue);
+capc.position.set(2.9, RIDGE + 0.85, 0.81); capc.castShadow = true; scene.add(capc);
+
+// ---------- столовая ----------
+const tbl = std('table', '#9a7146', { map: boards(false, 0), roughness: 0.5 });
+const round = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 0.045, 32), tbl);
+round.position.set(4.68, F + 0.74, 1.32); round.castShadow = true; scene.add(round);
+addCyl(0.06, 4.68, F, F + 0.72, 1.32, tbl);
+function chair(x, z, rot) {
+  const g = new THREE.Group(); g.position.set(x, F, z); g.rotation.y = rot;
+  const c = std('chair', '#3d3a36', { roughness: 0.6 });
+  addBox(-0.21, 0.21, 0.43, 0.47, -0.21, 0.21, c, g);
+  addBox(-0.21, 0.21, 0.47, 0.9, -0.23, -0.19, c, g);
+  for (const [a, b] of [[-0.18, -0.18], [0.18, -0.18], [-0.18, 0.18], [0.18, 0.18]]) addBox(a - 0.02, a + 0.02, 0, 0.43, b - 0.02, b + 0.02, c, g);
+  scene.add(g);
+}
+chair(3.95, 1.32, Math.PI / 2);
+chair(4.68, 0.62, 0);
+chair(4.68, 2.02, Math.PI);
+
+// ---------- диван ----------
+const sofa = std('sofa', '#6c7a72', { roughness: 1 });
+addBox(2.125, 4.125, F + 0.08, F + 0.42, 3.02, 3.87, sofa);
+addBox(2.125, 4.125, F + 0.42, F + 0.85, 3.65, 3.87, sofa);
+addBox(2.125, 2.295, F + 0.42, F + 0.64, 3.02, 3.65, sofa);
+addBox(3.955, 4.125, F + 0.42, F + 0.64, 3.02, 3.65, sofa);
+for (const x of [2.325, 3.145]) addBox(x, x + 0.8, F + 0.42, F + 0.52, 3.05, 3.63, std('cush', '#77867d', { roughness: 1 }));
+addBox(3.475, 3.825, F + 0.52, F + 0.78, 3.5, 3.62, std('pillow2', '#c9a46a', { roughness: 1 }));
+addBox(2.325, 3.925, F, F + 0.006, 2.2, 2.95, std('rug', '#a8623d', { roughness: 1 }), scene, false);
+
+// ---------- детская ----------
+addBox(2.85, 4.75, F, F + 0.32, 3.97, 4.87, std('bed', '#b48b5c', { map: boards(false, 0) }));
+addBox(2.89, 4.71, F + 0.32, F + 0.48, 4.01, 4.83, std('matt', '#ecebe6', { roughness: 1 }));
+addBox(3.3, 4.71, F + 0.48, F + 0.52, 4.01, 4.83, std('blanket', '#5d7da0', { roughness: 1 }));
+addBox(2.92, 3.35, F + 0.48, F + 0.6, 4.08, 4.76, std('pillow', '#f5f4ef', { roughness: 1 }));
+addBox(2.85, 3.45, F, F + 1.8, 5.38, 5.78, std('ward', '#b48b5c', { map: boards(false, 0) }));
+
+// ---------- санузел ----------
+const white = std('white', '#f1f1ee', { roughness: 0.3 });
+addBox(0.28, 0.8, F, F + 0.45, 5.30, 5.75, white);
+addBox(0.3, 0.78, F + 0.45, F + 0.48, 5.30, 5.62, std('seat', '#d9d4c7'));
+addBox(0.28, 0.72, F, F + 0.78, 4.78, 5.28, std('vanity', '#cdbb98'));
+addBox(0.30, 0.70, F + 0.78, F + 0.86, 4.80, 5.26, white);
+// душ 1000 × 1000 в СЗ углу санузла
+addBox(1.70, 2.70, F, F + 0.06, 4.78, 5.78, white);
+addBox(1.70, 1.72, F + 0.06, F + 2.0, 4.78, 5.78, glassMat, scene, false);
+addBox(1.70, 2.70, F + 0.06, F + 2.0, 4.78, 4.80, glassMat, scene, false);
+addCyl(0.02, 1.85, F + 1.9, F + 2.0, 5.05, std('shower', '#9aa2a6', { metalness: 0.7, roughness: 0.3 }));
+const boiler = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.19, 0.62, 24), white);
+boiler.position.set(0.45, F + 1.85, 4.4); boiler.castShadow = true; scene.add(boiler);
+
+// ---------- свет в доме (подвесы) ----------
+const lampMat = new THREE.MeshStandardMaterial({ color: '#ffe2b0', emissive: '#ffb966', emissiveIntensity: 0.2 });
+const lamps = [];
+for (const [x, z] of [[4.68, 1.32], [3.25, 2.6], [1.0, 2.2]]) {
+  addCyl(0.004, x, CEIL - 0.5, CEIL, z, std('cord', '#111111'), scene, 4);
+  const sh = new THREE.Mesh(new THREE.ConeGeometry(0.17, 0.16, 24, 1, true), std('shade', '#1b1b1b', { side: THREE.DoubleSide, metalness: 0.4, roughness: 0.4 }));
+  sh.position.set(x, CEIL - 0.55, z); scene.add(sh);
+  const b = new THREE.Mesh(new THREE.SphereGeometry(0.05, 12, 8), lampMat); b.position.set(x, CEIL - 0.62, z); scene.add(b);
+  const L = new THREE.PointLight(0xffb76a, 0, 6, 1.6); L.position.set(x, CEIL - 0.7, z); scene.add(L); lamps.push(L);
+}
+
+// ---------- кровля и стропила ----------
+function slopeBox(len, thick, width, cx, cy, cz, ang, mat, parent, shadow = true) {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(len, thick, width), mat);
+  m.position.set(cx, cy, cz); m.rotation.z = ang; m.castShadow = shadow; m.receiveShadow = true;
+  parent.add(m); return m;
+}
+const rafters = new THREE.Group(); scene.add(rafters);
+const roof = new THREE.Group(); scene.add(roof);
+const OV = 0.5;                                  // свес карниза
+const rLen = (3 + OV) / COS;
+const rcx = (-OV + 3) / 2;
+const rcy = W0 + 0.09 + rcx * TAN;
+const rafterMat = std('rafter', '#b08b5d', { map: grain });
+for (let z = -0.3; z <= 6.31; z += 0.6) {
+  slopeBox(rLen, 0.15, 0.05, rcx, rcy, z, ROOF_ANG, rafterMat, rafters);
+  slopeBox(rLen, 0.15, 0.05, 6 - rcx, rcy, z, -ROOF_ANG, rafterMat, rafters);
+}
+const roofTex = ribs; roofTex.repeat.set(1, 6.8 / 0.115);
+const roofMat = new THREE.MeshStandardMaterial({ color: '#7d6596', map: roofTex, metalness: 0.45, roughness: 0.4, transparent: true, opacity: 0.28, depthWrite: false, side: THREE.DoubleSide });
+const off = 0.075 + 0.05;
+slopeBox(rLen + 0.02, 0.025, 6.8, rcx - SIN * off, rcy + COS * off, 3, ROOF_ANG, roofMat, roof, false);
+slopeBox(rLen + 0.02, 0.025, 6.8, 6 - rcx + SIN * off, rcy + COS * off, 3, -ROOF_ANG, roofMat, roof, false);
+addBox(2.84, 3.16, RIDGE + 0.2, RIDGE + 0.27, -0.4, 6.4, roofMat, roof, false);
+
+// ---------- веранда ----------
+const deckTex = boards(false, 0); deckTex.repeat.set(4, 1);
+const deck = std('deck', '#b9895a', { map: deckTex, bumpMap: grainBump, bumpScale: 0.6, roughness: 0.75 });
+const beam = std('beam', '#7f6243');
+for (const x of [0.1, 3.0, 5.9]) for (const z of [-2.4, -1.2]) addCyl(0.054, x, 0, 0.62, z, steel);
+for (const z of [-2.4, -1.2]) addBox(0, 6, 0.62, 0.81, z - 0.05, z + 0.05, beam);
+for (let i = 0; i < 18; i++) { const z0 = -2.5 + i * (2.5 / 18); addBox(0, 6, 0.81, 0.85, z0 + 0.006, z0 + 2.5 / 18 - 0.006, deck); }
+// ступени
+const SX0 = 2.1, SX1 = 3.9, RISE = 0.17, RUN = 0.28;
+for (let i = 0; i < 4; i++) {
+  const top = 0.85 - RISE * (i + 1), z1 = -2.5 - RUN * i, z0 = z1 - RUN;
+  addBox(SX0, SX1, top - 0.04, top, z0, z1, deck);
+}
+const sLen = Math.hypot(RUN * 4 + 0.1, 0.85), sAng = Math.atan2(0.85, RUN * 4 + 0.1);
+for (const x of [SX0 + 0.03, SX1 - 0.03]) {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.2, sLen), beam);
+  m.position.set(x, 0.85 / 2 - 0.1, -2.5 - (RUN * 4 + 0.1) / 2); m.rotation.x = -sAng; m.castShadow = true; scene.add(m);
+}
+// перила
+const rail = std('rail', '#a77b4f', { map: grain });
+const post = (x, z) => addBox(x - 0.04, x + 0.04, 0.85, 1.78, z - 0.04, z + 0.04, rail);
+// восточный боковой выход: проем в перилах и ступени на восток
+const EX0 = -1.9, EX1 = -0.4;
+post(0.04, -2.46); post(0.04, EX0); post(0.04, EX1);
+post(5.96, -2.46); post(5.96, -1.2);
+for (const x of [1.1, 2.1, 3.9, 4.9]) post(x, -2.46);
+for (const y of [1.3, 1.72]) {
+  addBox(0, 0.08, y, y + 0.06, -2.5, EX0, rail);
+  addBox(0, 0.08, y, y + 0.06, EX1, -0.02, rail);
+  addBox(5.92, 6, y, y + 0.06, -2.5, -0.02, rail);
+  addBox(0, 2.1, y, y + 0.06, -2.5, -2.42, rail);
+  addBox(3.9, 6, y, y + 0.06, -2.5, -2.42, rail);
+}
+for (let i = 0; i < 4; i++) {
+  const top = 0.85 - RISE * (i + 1);
+  addBox(-RUN * (i + 1), -RUN * i, top - 0.04, top, EX0, EX1, deck);
+}
+// тетивы восточной лестницы
+for (const z of [EX0 + 0.03, EX1 - 0.03]) {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(RUN * 4 + 0.1, 0.2, 0.05), beam);
+  m.position.set(-(RUN * 4 + 0.1) / 2, 0.85 / 2 - 0.1, z); m.rotation.z = Math.atan2(0.85, RUN * 4 + 0.1); m.castShadow = true; scene.add(m);
+}
+// ---------- участок ----------
+const ground = new THREE.Mesh(new THREE.CircleGeometry(60, 64), std('sand', '#ffffff', { map: groundTex, roughness: 1 }));
+ground.rotation.x = -Math.PI / 2; ground.position.set(3, 0, 1.5); ground.receiveShadow = true; scene.add(ground);
+// ---------- подписи ----------
+const labels = [];
+function label(text, sub, x, y, z) {
+  const d = document.createElement('div'); d.className = 'lbl';
+  d.innerHTML = `${text}${sub ? `<span>${sub}</span>` : ''}`;
+  const o = new CSS2DObject(d); o.position.set(x, y, z); scene.add(o); labels.push(o);
+}
+label('Кухня-гостиная', '≈20,5 м²', 1.7, F + 1.2, 2.2);
+label('Детская', '≈5,6 м²', 4.3, F + 1.2, 4.9);
+label('Санузел', '≈4,5 м²', 1.6, F + 1.2, 4.95);
+label('Печь-камин', '', 2.9, F + 1.25, 0.8);
+label('Входная группа', '1,75 × 2,05', 1.67, F + 2.3, -0.25);
+label('Глухое окно', '1,75 × 2,05', 4.33, F + 2.3, -0.25);
+label('Веранда', '6,0 × 2,5', 3, 1.25, -1.3);
+
+// ---------- постобработка: мягкие объемные тени в углах ----------
+const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene, cam));
+let ao = null;
+try {
+  ao = new GTAOPass(scene, cam, 1, 1);
+  ao.updateGtaoMaterial({ radius: 0.45, distanceExponent: 1.2, thickness: 1.2, scale: 1.1, samples: isPhone ? 8 : 16 });
+  ao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, rings: 2, samples: 12 });
+  ao.blendIntensity = 0.85;
+  composer.addPass(ao);
+} catch (e) { ao = null; }
+composer.addPass(new OutputPass());
+let useAO = !!ao && !isPhone;
+const hq = document.getElementById('c-hq');
+hq.checked = useAO; hq.disabled = !ao;
+
+// ---------- кинорежим: перспективная камера, свечение, цветокоррекция, дым ----------
+const pcam = new THREE.PerspectiveCamera(30, 1, 0.1, 300);
+const cineComposer = new EffectComposer(renderer);
+cineComposer.addPass(new RenderPass(scene, pcam));
+const bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.6, 0.55, 0.8);
+cineComposer.addPass(bloom);
+cineComposer.addPass(new OutputPass());
+const grade = new ShaderPass({
+  uniforms: { tDiffuse: { value: null }, time: { value: 0 } },
+  vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+  fragmentShader: `
+    uniform sampler2D tDiffuse; uniform float time; varying vec2 vUv;
+    float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+    void main(){
+      vec2 c = vUv - 0.5; float d = length(c);
+      vec2 off = c * 0.004 * d;
+      vec3 col = vec3(texture2D(tDiffuse, vUv + off).r, texture2D(tDiffuse, vUv).g, texture2D(tDiffuse, vUv - off).b);
+      float l = dot(col, vec3(0.299, 0.587, 0.114));
+      col = mix(col, col * vec3(0.86, 0.98, 1.12), 1.0 - smoothstep(0.0, 0.45, l));
+      col = mix(col, col * vec3(1.12, 1.0, 0.84), smoothstep(0.45, 1.0, l));
+      col = (col - 0.5) * 1.08 + 0.5;
+      col *= 1.0 - smoothstep(0.3, 0.85, d) * 0.6;
+      col += (h(vUv * 900.0 + fract(time)) - 0.5) * 0.04;
+      gl_FragColor = vec4(col, 1.0);
+    }`
+});
+cineComposer.addPass(grade);
+
+// дым из трубы
+const smokeTex = canvasTex(64, 64, (g, w, h) => {
+  const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  gr.addColorStop(0, 'rgba(255,255,255,0.9)'); gr.addColorStop(0.5, 'rgba(255,255,255,0.35)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = gr; g.fillRect(0, 0, w, h);
+});
+const smoke = new THREE.Group(); smoke.visible = false; scene.add(smoke);
+const puffs = [];
+for (let i = 0; i < 26; i++) {
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: smokeTex, color: 0xb9bcc4, transparent: true, depthWrite: false, opacity: 0 }));
+  sp.userData.t = i / 26; sp.userData.dx = (rnd() - 0.5) * 0.6; smoke.add(sp); puffs.push(sp);
+}
+function updateSmoke(dt) {
+  for (const sp of puffs) {
+    const u = (sp.userData.t = (sp.userData.t + dt * 0.08) % 1);
+    sp.position.set(2.9 + u * 1.6 + sp.userData.dx * u, RIDGE + 0.95 + u * 4.2, 1.34 + u * 0.8);
+    const sc = 0.35 + u * 2.2; sp.scale.set(sc, sc, 1);
+    sp.material.opacity = Math.sin(u * Math.PI) * 0.32;
+  }
+}
+
+// ---------- режимы освещения ----------
+let cine = false, lightMode = 'day';
+function setLight(mode) {
+  lightMode = mode;
+  const eve = mode === 'eve';
+  scene.background = SKY[mode];
+  scene.fog = cine ? new THREE.Fog(eve ? 0x55607a : 0xcfdce2, 14, 60) : new THREE.Fog(eve ? 0x3a4560 : 0xdfe8ea, 80, 140);
+  hemi.intensity = eve ? 0.6 : 0.7;
+  hemi.color.set(eve ? 0x6d7fa8 : 0xe4ecf2);
+  sun.intensity = eve ? 1.0 : 2.6;
+  sun.color.set(eve ? 0xff9f6a : 0xfff1dc);
+  sun.position.set(eve ? -16 : -7, eve ? 5 : 16, eve ? -6 : -9);
+  scene.environment = eve ? null : envTex;
+  M.sand.color.set(eve ? '#8a8a96' : '#ffffff');
+  lamps.forEach(l => l.intensity = eve ? 4.5 : 0);
+  lampMat.emissiveIntensity = eve ? 4 : 0.2;
+  fire.intensity = eve ? 10 : 4;
+  glow.emissiveIntensity = eve ? 3 : 1.6;
+  renderer.toneMappingExposure = eve ? 1.15 : 1.0;
+}
+setLight('day');
+
+const barTop = document.getElementById('bar-top'), barBot = document.getElementById('bar-bot');
+function setBars() {
+  const w = host.clientWidth, h = host.clientHeight;
+  const b = cine && w > h ? Math.max(0, (h - w / 2.39) / 2) : 0;
+  barTop.style.height = barBot.style.height = b + 'px';
+}
+function setMode(m) {
+  cine = m === 'cine';
+  pressOnly(document.querySelector('[data-group="mode"]'), document.getElementById(cine ? 'm-cine' : 'm-scheme'));
+  controls.object = cine ? pcam : cam;
+  smoke.visible = cine;
+  labelR.domElement.style.display = cine ? 'none' : '';
+  if (cine) {
+    setRoof(100); rafters.visible = false; ceiling.visible = true;
+    labels.forEach(l => l.visible = false);
+    pcam.position.set(-6.5, 1.9, -12); controls.target.set(3, 1.8, 1.2);
+    controls.minDistance = 4; controls.maxDistance = 32; controls.maxPolarAngle = Math.PI / 2 - 0.08;
+    controls.autoRotate = !reduce; controls.autoRotateSpeed = 0.35;
+    pressOnly(document.querySelector('[data-group="light"]'), document.getElementById('l-eve'));
+    setLight('eve');
+  } else {
+    setRoof(+roofIn.value);
+    rafters.visible = document.getElementById('c-rafters').checked;
+    ceiling.visible = document.getElementById('c-ceiling').checked;
+    labels.forEach(l => l.visible = document.getElementById('c-labels').checked);
+    controls.autoRotate = false; controls.target.copy(target); controls.maxPolarAngle = Math.PI / 2 - 0.04;
+    setLight(lightMode);
+  }
+  setBars();
+}
+
+// ---------- управление ----------
+const roofIn = document.getElementById('roof'), roofOut = document.getElementById('roof-out');
+function setRoof(v) {
+  const o = v / 100; roofOut.value = v + '%';
+  roofMat.opacity = Math.max(o, 0.02);
+  const solid = o >= 0.99;
+  roofMat.transparent = !solid; roofMat.depthWrite = solid; roofMat.needsUpdate = true;
+  roof.visible = o > 0;
+}
+roofIn.addEventListener('input', () => setRoof(+roofIn.value));
+setRoof(+roofIn.value);
+const bind = (id, fn) => { const el = document.getElementById(id); el.addEventListener('change', () => fn(el.checked)); fn(el.checked); };
+bind('c-labels', v => labels.forEach(l => l.visible = v));
+bind('c-rafters', v => rafters.visible = v);
+bind('c-ceiling', v => ceiling.visible = v);
+bind('c-hq', v => useAO = v && !!ao);
+
+const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+let tween = null;
+function pressOnly(group, b) { group.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); }
+document.querySelector('[data-group="mode"]').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; setMode(b.dataset.v);
+});
+controls.addEventListener('start', () => { controls.autoRotate = false; });
+document.querySelector('[data-group="view"]').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (cine) setMode('scheme');
+  pressOnly(e.currentTarget, b);
+  const to = target.clone().add(VIEWS[b.dataset.view].clone().normalize().multiplyScalar(DIST));
+  if (reduce) { cam.position.copy(to); controls.target.copy(target); cam.zoom = 1; cam.updateProjectionMatrix(); return; }
+  tween = { from: cam.position.clone(), to, tFrom: controls.target.clone(), z0: cam.zoom, t0: performance.now() };
+});
+document.querySelector('[data-group="light"]').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; pressOnly(e.currentTarget, b); setLight(b.dataset.v);
+});
+document.querySelector('[data-group="gable"]').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; pressOnly(e.currentTarget, b); gableMat.color.set(b.dataset.v);
+});
+
+function resize() {
+  const w = host.clientWidth, h = host.clientHeight; if (!w || !h) return;
+  renderer.setSize(w, h); labelR.setSize(w, h); composer.setSize(w, h); cineComposer.setSize(w, h);
+  pcam.aspect = w / h; pcam.fov = w < h ? 50 : 30; pcam.updateProjectionMatrix(); setBars();
+  const a = w / h;
+  const hw = a >= 1 ? S * a : S, hh = a >= 1 ? S : S / a;
+  Object.assign(cam, { left: -hw, right: hw, top: hh, bottom: -hh });
+  cam.updateProjectionMatrix();
+}
+new ResizeObserver(resize).observe(host);
+resize();
+
+function loop(t) {
+  if (tween) {
+    let k = Math.min((t - tween.t0) / 700, 1); const e = 1 - Math.pow(1 - k, 3);
+    cam.position.lerpVectors(tween.from, tween.to, e);
+    controls.target.lerpVectors(tween.tFrom, target, e);
+    cam.zoom = tween.z0 + (1 - tween.z0) * e; cam.updateProjectionMatrix();
+    if (k >= 1) tween = null;
+  }
+  const dt = Math.min(0.05, (t - (loop.last || t)) / 1000); loop.last = t;
+  controls.update(dt);
+  if (cine) { updateSmoke(dt); grade.uniforms.time.value = t * 0.001; cineComposer.render(); }
+  else { if (useAO) composer.render(); else renderer.render(scene, cam); labelR.render(scene, cam); }
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+const embedQ = new URLSearchParams(location.search);
+if (embedQ.has('embed')) {
+  document.body.classList.add('embed');
+  controls.autoRotate = true;
+  controls.autoRotateSpeed = 0.55;
+  controls.enablePan = false;
+  if (typeof ground !== 'undefined') ground.visible = false;
+  if (typeof grid !== 'undefined') grid.visible = false;
+  // вписать дом (без участка) в область целиком и по центру
+  scene.updateMatrixWorld(true);
+  const houseBox = new THREE.Box3(); const hb = new THREE.Box3();
+  const scan = o => {
+    if (!o || !o.visible) return;
+    if (o.isMesh && o.geometry && o !== ground) {
+      if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
+      if (o.geometry.boundingBox) { hb.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld); houseBox.union(hb); }
+    }
+    for (const ch of o.children || []) scan(ch);
+  };
+  scan(scene);
+  if (!houseBox.isEmpty()) {
+    const c = houseBox.getCenter(new THREE.Vector3());
+    const sz = houseBox.getSize(new THREE.Vector3());
+    const r = Math.max(0.5, sz.length() * 0.5);
+    const a = host.clientWidth / Math.max(1, host.clientHeight);
+    const hw = a >= 1 ? S * a : S, hh = a >= 1 ? S : S / a;
+    cam.zoom = Math.min(2.4, Math.min(hw, hh) / r * 0.95);
+    cam.position.copy(c).add(VIEWS.front.clone().normalize().multiplyScalar(DIST));
+    controls.target.copy(c); cam.updateProjectionMatrix(); controls.update();
+  }
+  // для витрины — собранный дом, без стропил и прозрачной кровли
+  if (typeof rafters !== 'undefined') rafters.visible = false;
+  if (typeof ceiling !== 'undefined') ceiling.visible = false;
+  if (typeof setRoof === 'function') setRoof(100);
+}
+</script>
+
+</body></html>

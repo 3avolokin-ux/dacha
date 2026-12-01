@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Сваи — инструкция 6×6</title>
+<meta name="description" content="Пройденный этап: разметка и контроль осадки">
+<style>
+:root{
+  --paper:#f3f0e7; --surface:#fbfaf5; --ink:#23241e; --muted:#6c6a5d;
+  --line:#ddd5c4; --accent:#2f6b50; --accent2:#8a5a2b;
+  --shadow:0 14px 40px rgba(43,38,26,.10);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);
+  font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+a{color:var(--accent2);text-decoration:none}
+img{max-width:100%}
+.wrap{max-width:1200px;margin:0 auto;padding:0 24px}
+
+.site-head{position:sticky;top:0;z-index:50;background:rgba(243,240,231,.94);
+  backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.head-in{max-width:1200px;margin:0 auto;padding:10px 24px;display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:11px;font-weight:750;font-size:15px;color:var(--ink);letter-spacing:-.01em}
+.brand:hover{color:var(--ink)}
+.mark{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;color:#fff;
+  background:linear-gradient(145deg,#9a6a3a,#74451e);font-size:11px;letter-spacing:.04em;flex:none}
+.brand small{display:block;font-size:11px;font-weight:500;color:var(--muted);letter-spacing:0}
+.nav{display:flex;gap:2px;margin-left:auto;flex-wrap:wrap}
+.nav a{font-size:13.5px;font-weight:600;color:var(--muted);padding:9px 12px;border-radius:9px;white-space:nowrap}
+.nav a:hover{background:#eae4d5;color:var(--ink)}
+.nav a.active{background:var(--ink);color:#fff}
+
+.hero{padding:42px 0 22px;max-width:880px}
+.kicker{display:inline-flex;align-items:center;gap:8px;font-size:11px;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--accent);font-weight:750;margin-bottom:13px}
+.kicker i{width:7px;height:7px;border-radius:50%;background:var(--accent);display:block}
+h1{font-size:clamp(30px,4.4vw,50px);line-height:1.05;letter-spacing:-.03em;margin:0 0 15px;font-weight:780;text-wrap:balance}
+.lead{font-size:17.5px;line-height:1.55;color:#4b4a3f;max-width:760px;margin:0 0 16px}
+.status{display:flex;flex-wrap:wrap;gap:7px;margin-top:2px}
+.pill{font-size:12px;font-weight:650;color:var(--muted);background:#ebe5d7;border:1px solid var(--line);
+  border-radius:99px;padding:5px 10px}
+.pill b{color:var(--accent)}
+
+.guide{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(330px,.6fr);gap:22px;padding:8px 0 38px;align-items:stretch}
+.viewer{position:relative;border:1px solid var(--line);border-radius:18px;overflow:hidden;
+  background:#e6ebe0;box-shadow:var(--shadow);height:100%;min-height:430px}
+.viewer iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
+.viewer .badge{position:absolute;top:12px;left:12px;z-index:2;background:rgba(255,255,255,.9);
+  border:1px solid rgba(0,0,0,.08);border-radius:8px;padding:5px 9px;font-size:11px;font-weight:750;letter-spacing:.06em}
+.viewer .cap{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:12px 14px;font-size:12px;color:#3e463c;
+  background:linear-gradient(transparent,rgba(240,243,236,.94) 55%);pointer-events:none}
+.sections h2{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:2px 0 10px}
+.slist{display:flex;flex-direction:column;gap:8px}
+.srow{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:11px;align-items:center;
+  background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:13px 14px;color:var(--ink);
+  transition:transform .16s ease, box-shadow .16s ease, border-color .16s ease;text-decoration:none}
+.srow:hover{transform:translateY(-1px);box-shadow:0 8px 22px rgba(43,38,26,.08);border-color:#cfc5b0;color:var(--ink)}
+.srow .num{font-size:11px;font-weight:750;color:var(--muted);letter-spacing:.06em}
+.srow h3{font-size:15.5px;margin:0 0 2px;letter-spacing:-.01em}
+.srow p{font-size:12.5px;line-height:1.4;color:var(--muted);margin:0}
+.srow .tag{font-size:10px;font-weight:750;letter-spacing:.07em;text-transform:uppercase;padding:4px 7px;border-radius:6px;white-space:nowrap}
+.tag.ready{background:#e2efe8;color:#20664d}
+.tag.past{background:#efe8da;color:#7a5a35}
+.tag.soon{background:#eee9dc;color:#77715f}
+.srow.disabled{opacity:.62;pointer-events:none}
+.srow.disabled:hover{transform:none;box-shadow:none}
+
+.foot-note{margin:0 0 14px;padding:14px 16px;border:1px solid #eadcbd;border-left:4px solid #b98a3c;
+  border-radius:4px 12px 12px 4px;background:#fbf7ec;color:#5d4a2b;font-size:13px}
+.foot-note b{color:#3f3017}
+footer{padding:18px 0 34px;border-top:1px solid var(--line);display:flex;justify-content:space-between;
+  align-items:center;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+footer a{color:var(--muted);border-bottom:1px solid var(--line);padding-bottom:1px}
+footer a:hover{color:var(--ink)}
+
+/* страница раздела: только шапка + iframe */
+body.section-page{height:100dvh;overflow:hidden;display:flex;flex-direction:column}
+.sbar{flex:none;height:58px;display:flex;align-items:center;gap:14px;padding:0 16px;
+  background:var(--surface);border-bottom:1px solid var(--line);position:relative;z-index:5}
+.sbar .back{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:650;color:var(--muted);white-space:nowrap}
+.sbar .back:hover{color:var(--ink)}
+.sbar .st{min-width:0;display:flex;flex-direction:column;line-height:1.15}
+.sbar .st b{font-size:15px;letter-spacing:-.01em}
+.sbar .st span{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sbar .mini{margin-left:auto;display:flex;gap:2px;flex-wrap:wrap}
+.sbar .mini a{font-size:12px;font-weight:600;color:var(--muted);padding:7px 9px;border-radius:7px;white-space:nowrap}
+.sbar .mini a:hover{background:#eae4d5;color:var(--ink)}
+.sbar .mini a.active{background:var(--ink);color:#fff}
+.frame{flex:1 1 auto;min-height:0;position:relative;background:#e7ece1}
+.frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
+@media(max-width:760px){
+  .sbar{height:50px;gap:9px;padding:0 10px}
+  .sbar .st span{display:none}
+  .sbar .mini{display:none}
+  .sbar .back span{display:none}
+}
+
+/* заглушки разделов */
+.ph{max-width:780px;padding:50px 0 60px}
+.ph h1{font-size:clamp(30px,4.2vw,46px);margin-bottom:12px}
+.ph .box{margin-top:22px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:var(--shadow)}
+.ph .box b{display:block;font-size:16px;margin-bottom:6px}
+.ph ul{margin:12px 0 0;padding-left:20px;color:var(--muted);font-size:14px}
+.ph li{margin:5px 0}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 18px;
+  border-radius:11px;font-weight:650;font-size:14.5px;background:var(--accent);color:#fff;border:1px solid var(--accent)}
+.btn:hover{background:#255842}
+.btn.ghost{background:transparent;color:var(--ink);border-color:#cfc7b2}
+.btn.ghost:hover{background:#efeadb}
+.ph .btn{margin-top:22px}
+
+@media(max-width:1000px){
+  .guide{grid-template-columns:1fr}
+  .viewer{order:1;height:auto;min-height:0;aspect-ratio:16/11}
+  .sections{order:2}
+  .hero{padding:30px 0 16px}
+}
+@media(max-width:640px){
+  .wrap{padding:0 14px}
+  .head-in{padding:9px 14px;gap:10px}
+  .brand{font-size:14px}
+  .brand small{display:none}
+  .nav{width:100%;justify-content:flex-start;overflow-x:auto;flex-wrap:nowrap;padding-bottom:2px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  .nav::-webkit-scrollbar{display:none}
+  .nav a{font-size:12.5px;padding:7px 9px}
+  .hero{padding-top:24px}
+  .lead{font-size:16px}
+  .viewer{border-radius:14px;aspect-ratio:4/3}
+  .viewer .cap{font-size:11px;padding:10px 11px}
+  .srow{padding:11px 12px;grid-template-columns:24px minmax(0,1fr) auto;gap:8px}
+  .srow h3{font-size:14.5px}
+  .srow p{font-size:12px}
+  .srow .tag{font-size:9px;padding:3px 6px}
+  footer{font-size:11.5px}
+  .ph{padding:30px 0 44px}
+}
+</style>
+</head>
+<body class="section-page">
+
+
+<div class="sbar">
+  <a class="back" href="../index.html">← <span>Инструкция</span></a>
+  <div class="st"><b>Сваи</b><span>Пройденный этап: разметка и контроль осадки</span></div>
+  <nav class="mini" aria-label="Разделы сайта"><a href="../index.html" class="active">Инструкция</a><a href="../baza-znanij/">База знаний</a><a href="../dokumentaciya/">Документация</a><a href="../materialy/">Материалы</a><a href="../instrumenty/">Инструменты</a></nav>
+</div>
+<main class="frame"><iframe src="../instrukciya/index.html?focus=1&step=1&from=1&to=1&v=3" title="Сваи — 3D-инструкция"></iframe></main>
+</body></html>
